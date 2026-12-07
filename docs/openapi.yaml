@@ -1,0 +1,49 @@
+openapi: 3.0.3
+info: { title: My Fit Boss API, version: 0.1.0 }
+servers: [{ url: /api/v1 }]
+components:
+  securitySchemes: { bearer: { type: http, scheme: bearer, bearerFormat: JWT } }
+security: [{ bearer: [] }]
+paths:
+  /health: { get: { security: [], summary: Liveness + DB ping } }
+  /auth/register: { post: { security: [], summary: Create account, returns tokens } }
+  /auth/login: { post: { security: [], summary: Sign in } }
+  /auth/refresh: { post: { security: [], summary: Rotate refresh token } }
+  /auth/logout: { post: { security: [], summary: Revoke refresh token } }
+  /users/me: { get: { summary: Profile }, patch: { summary: Update profile/targets/onboarding }, delete: { summary: Delete account and all data } }
+  /users/me/targets/suggest: { get: { summary: Estimated calorie/macro targets } }
+  /users/me/export: { get: { summary: Export all user data as JSON } }
+  /settings: { get: { summary: Get settings }, put: { summary: Save settings } }
+  /exercises: { get: { summary: Library (global + own) }, post: { summary: Add custom exercise } }
+  /workout-plans: { get: {}, post: {} }
+  /workout-plans/generate: { post: { summary: Generate plan from split + days } }
+  /workout-plans/{id}/activate: { post: {} }
+  /workout-plans/{id}: { delete: {} }
+  /workout-sessions: { get: {}, post: { summary: Idempotent by clientId (offline sync safe) } }
+  /workout-sessions/progression: { get: { summary: "Per-exercise history + next-load suggestion (?exercise=)" } }
+  /foods: { get: { summary: "Search (?q=)" }, post: { summary: Custom food } }
+  /diet-plans: { get: {}, post: {} }
+  /diet-plans/{id}/activate: { post: {} }
+  /diet-plans/{id}: { delete: {} }
+  /diet-plans/{id}/meals/{idx}/complete: { post: { summary: "Log a planned meal (?date=)" } }
+  /meal-logs: { post: {} }
+  /meal-logs/{id}: { delete: {} }
+  /meal-logs/daily: { get: { summary: "Totals, targets, remaining (?date=)" } }
+  /nutrition/report: { get: { summary: "Per-day totals (?to=&days=)" } }
+  /weight-logs: { get: {}, post: { summary: Upsert per date } }
+  /weight-logs/{id}: { delete: {} }
+  /body-measurements: { get: {}, post: { summary: Upsert per date } }
+  /progress-photos: { get: { summary: List with signed URLs }, post: { summary: Multipart upload (date, pose, photo) } }
+  /progress-photos/{id}/file: { get: { security: [], summary: "Signed, expiring image URL (?exp=&sig=)" } }
+  /progress-photos/{id}: { delete: {} }
+  /gyms: { get: {}, post: {} }
+  /gyms/{id}: { delete: {} }
+  /attendance/check-in: { post: { summary: Geofence-validated; 409 if already in, 422 if outside } }
+  /attendance/check-out: { post: {} }
+  /attendance/active: { get: {} }
+  /attendance: { get: { summary: "History (?days=)" } }
+  /playlists: { get: {}, post: {} }
+  /playlists/{id}: { delete: {} }
+  /playlists/{id}/tracks: { post: { summary: "source=url (https) or local (localKey)" } }
+  /playlists/{id}/tracks/{trackId}: { delete: {} }
+  /analytics/dashboard: { get: { summary: "Home aggregates (?date=&tz=)" } }
