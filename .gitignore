@@ -3,5 +3,6 @@ node_modules
 .angular
 .env
 backend/data
+.vercel
 *.log
 .nx

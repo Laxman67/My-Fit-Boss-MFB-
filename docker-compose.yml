@@ -18,6 +18,7 @@ services:
       MONGO_DB: myfitboss
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ chars) in .env}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8081}
+      PHOTO_STORAGE: ${PHOTO_STORAGE:-local}
       PHOTO_DIR: /data/photos
     volumes: [photo_data:/data/photos]
     ports: ["127.0.0.1:8080:8080"]

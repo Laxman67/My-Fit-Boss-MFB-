@@ -36,3 +36,25 @@ func TestLocalStorageRoundTripAndTraversal(t *testing.T) {
 		t.Fatal("traversal must not escape storage dir")
 	}
 }
+
+func TestGridFSStorageRequiresDatabase(t *testing.T) {
+	s := GridFSStorage{}
+	if s.name() != "fs" {
+		t.Fatalf("default bucket = %q, want fs", s.name())
+	}
+	if (GridFSStorage{Bucket: "photos"}).name() != "photos" {
+		t.Fatal("custom bucket name not used")
+	}
+	if _, err := s.Put("u1/p1.jpg", bytes.NewReader([]byte("hello"))); err == nil {
+		t.Fatal("Put must fail without a database")
+	}
+	if _, err := s.Open("u1/p1.jpg"); err == nil {
+		t.Fatal("Open must fail without a database")
+	}
+	if err := s.Delete("u1/p1.jpg"); err == nil {
+		t.Fatal("Delete must fail without a database")
+	}
+	if err := s.DeletePrefix(""); err == nil {
+		t.Fatal("DeletePrefix must reject an empty prefix")
+	}
+}

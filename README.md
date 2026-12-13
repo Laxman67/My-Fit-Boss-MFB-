@@ -21,6 +21,17 @@ Tests: `cd backend && go test ./...` and `cd frontend && npm test` (needs Chrome
 
 **PWA install needs HTTPS** (localhost excepted). iPhone: Safari → Share → Add to Home Screen.
 
+## Deploy free
+
+Frontend on **Vercel**, API on **Render**, database on **MongoDB Atlas** (all free
+tiers). Vercel proxies `/api/*` to Render, so there are no further code changes and no CORS.
+Step-by-step guide: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+Config files: [`render.yaml`](render.yaml) and [`frontend/vercel.json`](frontend/vercel.json).
+
+> Free Render services sleep after 15 minutes idle (~1 min cold start). Progress
+> photos use MongoDB GridFS in this setup, so they survive restarts; all data lives
+> in Atlas.
+
 ## Status (honest)
 
 Verified here: Angular production build succeeds (312 kB initial, service worker generated).
@@ -43,5 +54,6 @@ Expect to fix a few compile errors on first `go build`. Run `go mod tidy` first 
 ## Known limits
 
 - Background geofencing and guaranteed background audio are not possible in a pure iOS PWA (see `docs/ADR.md`).
-- Photos use local disk behind a `Storage` interface; swap in S3-compatible storage for production.
+- Photos default to local disk behind a `Storage` interface; set `PHOTO_STORAGE=gridfs`
+  to keep them in MongoDB (used by the free Render deployment), or implement S3/R2 for scale.
 - Rate limiting is in-memory (single instance). Metric units only in the UI.

@@ -67,7 +67,12 @@ func main() {
 		}
 	}
 
-	photoH := photos.Handler{Photos: repo[photos.Photo](db, "progress_photos"), Store: photos.LocalStorage{Dir: cfg.PhotoDir},
+	var photoStore photos.Storage = photos.LocalStorage{Dir: cfg.PhotoDir}
+	if cfg.PhotoStorage == "gridfs" {
+		photoStore = photos.GridFSStorage{DB: db, Bucket: "photos"}
+	}
+	log.Info("progress photo storage", "backend", cfg.PhotoStorage)
+	photoH := photos.Handler{Photos: repo[photos.Photo](db, "progress_photos"), Store: photoStore,
 		Secret: cfg.JWTSecret, URLTTL: 10 * time.Minute}
 	usersH := users.Handler{DB: db, Repo: repo[users.User](db, "users"), BeforeDelete: []func(context.Context, primitive.ObjectID) error{photoH.PurgeUser}}
 	wH := workouts.Handler{Plans: repo[workouts.Plan](db, "workout_plans"), Sessions: repo[workouts.Session](db, "workout_sessions")}

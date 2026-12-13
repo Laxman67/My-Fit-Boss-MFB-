@@ -1,0 +1,29 @@
+# Render Blueprint — deploys only the Go API.
+# Frontend goes on Vercel (see docs/DEPLOY.md).
+#
+# New > Blueprint > select this repo. Render will prompt for the two
+# `sync: false` values (MongoDB Atlas URI and your Vercel URL).
+services:
+  - type: web
+    name: my-fit-boss-api
+    runtime: docker
+    plan: free
+    dockerContext: ./backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: MONGO_DB
+        value: myfitboss
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: PHOTO_STORAGE
+        value: gridfs
+      - key: PHOTO_DIR
+        value: /tmp/photos
+      - key: LOG_LEVEL
+        value: info
