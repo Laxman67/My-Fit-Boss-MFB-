@@ -45,9 +45,9 @@ type Handler struct {
 func (h Handler) Register(r *gin.RouterGroup) {
 	r.GET("/playlists", h.list)
 	r.POST("/playlists", h.create)
-	r.DELETE("/playlists/{id}", h.delete)
-	r.POST("/playlists/{id}/tracks", h.addTrack)
-	r.DELETE("/playlists/{id}/tracks/{trackId}", h.deleteTrack)
+	r.DELETE("/playlists/:id", h.delete)
+	r.POST("/playlists/:id/tracks", h.addTrack)
+	r.DELETE("/playlists/:id/tracks/:trackId", h.deleteTrack)
 }
 
 func (h Handler) list(c *gin.Context) {

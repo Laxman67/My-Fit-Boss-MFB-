@@ -94,11 +94,11 @@ func (h Handler) view(p Photo) View {
 func (h Handler) Register(r *gin.RouterGroup) {
 	r.POST("/progress-photos", h.upload)
 	r.GET("/progress-photos", h.list)
-	r.DELETE("/progress-photos/{id}", h.delete)
+	r.DELETE("/progress-photos/:id", h.delete)
 }
 
 // RegisterPublic adds the signed-URL file route (no bearer header, so <img> tags work).
-func (h Handler) RegisterPublic(r *gin.RouterGroup) { r.GET("/progress-photos/{id}/file", h.file) }
+func (h Handler) RegisterPublic(r *gin.RouterGroup) { r.GET("/progress-photos/:id/file", h.file) }
 
 func (h Handler) upload(c *gin.Context) {
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxUpload+(1<<20))

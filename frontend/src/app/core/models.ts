@@ -5,7 +5,7 @@ export interface User {
   targets: Targets; onboarded: boolean;
 }
 export interface AuthResponse { accessToken: string; refreshToken: string; user: User }
-export interface Exercise { id: string; name: string; muscleGroup: string; equipment: string; custom: boolean }
+export interface Exercise { id: string; name: string; muscleGroup: string; equipment: string; custom: boolean; image?: string }
 export interface PlanExercise { name: string; sets: number; reps: number }
 export interface PlanDay { day: string; name: string; exercises: PlanExercise[] }
 export interface WorkoutPlan { id: string; name: string; split: string; days: PlanDay[]; active: boolean }

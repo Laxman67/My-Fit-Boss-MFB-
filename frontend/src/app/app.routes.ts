@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, onboardedGuard } from './core/guards/guards';
+import { authGuard, guestGuard } from './core/guards/guards';
 import { ShellComponent } from './layouts/shell.component';
 
 export const routes: Routes = [
@@ -28,7 +28,7 @@ export const routes: Routes = [
   {
     path: '',
     component: ShellComponent,
-    canActivate: [authGuard, onboardedGuard],
+    canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {

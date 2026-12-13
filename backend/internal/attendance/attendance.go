@@ -72,7 +72,7 @@ type Handler struct {
 func (h Handler) Register(r *gin.RouterGroup) {
 	r.GET("/gyms", h.listGyms)
 	r.POST("/gyms", h.createGym)
-	r.DELETE("/gyms/{id}", h.deleteGym)
+	r.DELETE("/gyms/:id", h.deleteGym)
 	r.POST("/attendance/check-in", h.checkIn)
 	r.POST("/attendance/check-out", h.checkOut)
 	r.GET("/attendance/active", h.active)

@@ -2,6 +2,8 @@ package exercises
 
 import (
 	"context"
+	"net/url"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"
@@ -20,10 +22,47 @@ type Exercise struct {
 	Name        string             `bson:"name" json:"name"`
 	MuscleGroup string             `bson:"muscleGroup" json:"muscleGroup"`
 	Equipment   string             `bson:"equipment" json:"equipment"`
+	Image       string             `bson:"image,omitempty" json:"image,omitempty"`
 	Custom      bool               `bson:"custom" json:"custom"`
 }
 
 var MuscleGroups = []string{"chest", "back", "legs", "shoulders", "arms", "core"}
+
+// ImageURL returns a deterministic illustrative image for an exercise name.
+// Uses fixed Unsplash photo IDs (stable, no API key) selected by keyword.
+func ImageURL(name string) string {
+	n := strings.ToLower(strings.TrimSpace(name))
+	type rule struct {
+		keys []string
+		url  string
+	}
+	rules := []rule{
+		{[]string{"bench", "chest", "push-up", "push up", "fly", "crossover"}, "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=400&h=300&q=70"},
+		{[]string{"deadlift", "back", "row", "pull-up", "pull up", "pullup", "lat pulldown", "pulldown"}, "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=400&h=300&q=70"},
+		{[]string{"squat", "leg", "lunge", "calf", "glute", "romanian"}, "https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=400&h=300&q=70"},
+		{[]string{"shoulder", "overhead", "lateral", "rear delt", "arnold", "military"}, "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=400&h=300&q=70"},
+		{[]string{"curl", "tricep", "arm", "dip", "skull crusher", "hammer", "pushdown"}, "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=400&h=300&q=70"},
+		{[]string{"plank", "crunch", "core", "abs", "twist", "leg raise"}, "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=400&h=300&q=70"},
+		{[]string{"full body", "cardio", "hiit"}, "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=400&h=300&q=70"},
+		{[]string{"upper"}, "https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=400&h=300&q=70"},
+	}
+	for _, r := range rules {
+		for _, k := range r.keys {
+			if strings.Contains(n, k) {
+				return r.url
+			}
+		}
+	}
+	_ = url.QueryEscape // keep import stable if rules change
+	return "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=400&h=300&q=70"
+}
+
+func withImage(e Exercise) Exercise {
+	if e.Image == "" {
+		e.Image = ImageURL(e.Name)
+	}
+	return e
+}
 
 type Handler struct{ Repo store.Repo[Exercise] }
 
@@ -42,6 +81,9 @@ func (h Handler) list(c *gin.Context) {
 		response.ServerError(c)
 		return
 	}
+	for i := range items {
+		items[i] = withImage(items[i])
+	}
 	response.JSON(c, 200, items)
 }
 
@@ -58,7 +100,7 @@ func (h Handler) create(c *gin.Context) {
 		return
 	}
 	ex := Exercise{ID: primitive.NewObjectID(), UserID: mw.UserID(c.Request.Context()), Name: q.Name,
-		MuscleGroup: q.MuscleGroup, Equipment: q.Equipment, Custom: true}
+		MuscleGroup: q.MuscleGroup, Equipment: q.Equipment, Image: ImageURL(q.Name), Custom: true}
 	if err := h.Repo.Insert(c.Request.Context(), &ex); err != nil {
 		response.ServerError(c)
 		return
@@ -84,7 +126,7 @@ func (h Handler) Seed(ctx context.Context) error {
 	var all []Exercise
 	for group, names := range seed {
 		for _, n := range names {
-			all = append(all, Exercise{ID: primitive.NewObjectID(), Name: n, MuscleGroup: group, Equipment: "mixed"})
+			all = append(all, Exercise{ID: primitive.NewObjectID(), Name: n, MuscleGroup: group, Equipment: "mixed", Image: ImageURL(n)})
 		}
 	}
 	return h.Repo.InsertMany(ctx, all)
