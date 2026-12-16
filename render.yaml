@@ -9,7 +9,7 @@ services:
     runtime: docker
     plan: free
     dockerContext: ./backend
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./backend/Dockerfile
     healthCheckPath: /healthz
     autoDeploy: true
     envVars:
